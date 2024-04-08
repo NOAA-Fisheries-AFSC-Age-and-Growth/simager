@@ -1,7 +1,12 @@
 #' Simulate Ages
 #' @export
+## Test data, delete before build
+load("Z:/Research/SimAger/data/pollock_study_errors.rda")
+age_error_data = data.frame(true_age = sample(seq(3:17), 100, replace=T)) %>%
+  inner_join(pollock_study_errors, by = c('true_age'='age'), relationship = "many-to-many")
 
-sim_reader <- function(age_data=NULL, name) {
+
+sim_reader <- function(age_error_data=NULL, name) {
   require(tidyverse)
 
 ## Check inputs
@@ -20,7 +25,7 @@ sim_age <- function(age_true, sd, bias=0) {
 }
 
 
-sim_read_age <- age_data %>%
+sim_read_age <- age_error_data %>%
   rowwise %>%
-  mutate(age_sim = sim_age() )
+  mutate(age_sim = sim_age(true_age,sd,bias) )
 
