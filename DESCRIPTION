@@ -1,4 +1,4 @@
-Package: SimAger
+Package: simager
 Type: Package
 Title: Simulate estimated fish ages with process and observation error.
 Version: 0.1.0
@@ -10,6 +10,7 @@ License: NOAA
 Encoding: UTF-8
 LazyData: true
 Depends: 
-    R (>= 2.10)
-    tidyverse
-    AgeingError
+    R (>= 2.10),
+    tidyverse,
+    AgeingError,
+    stats
