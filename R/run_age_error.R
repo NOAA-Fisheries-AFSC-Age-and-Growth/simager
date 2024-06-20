@@ -3,11 +3,13 @@
 #' @export
 
 run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, ref_age=5,
-                           run_name="beta_1", SaveDir=file.path("age_error_results",run_name))
+                           run_name="beta_B1", SaveDir=file.path("age_error_results",run_name))
   {
 
 # Data formatting ---------------------------------------------------------
   run_data_list <- group_split(group_by(age_data[[1]], reader))
+  read_compare <- age_data$read_compare
+  run_data=run_data_list[[1]] %>% relocate(test_age_test) # for testing only
 
   # Function for per-reader parallel runs --------------------------------------------------
   run_fn <- function(run_data) {
@@ -17,6 +19,7 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
     file_dat <- file.path(paste0(run_dir,'/age_error', '.dat'))
     file_spc <- file.path(paste0(run_dir,'/age_error', '.spc'))
     file_out <- file.path(paste0(run_dir,'/age_error', '.out'))
+
 
     # format age_data from sim_scenario() for TMB processing
     age_stats <- run_data %>%
@@ -82,6 +85,7 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
 
 
 # Execute parallel runs of model to different directories -----------------
+  # Order run_data so least-biased is first column
   age_error_runs <- lapply(X=run_data_list, FUN=run_fn)
   return(age_error_runs)
 

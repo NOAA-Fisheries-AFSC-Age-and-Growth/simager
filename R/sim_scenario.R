@@ -14,6 +14,7 @@ sim_scenario <- function(sim_reader_data, tester_ratio=.2, tester_num=2, priorit
       arrange(mean_abs_error)
     reader_list <- read_compare$reader
   } else {
+    # randomize - not sure this works at all with Punt program
     reader_list <- sample(unique(sim_reader_data$reader))
   }
 
@@ -34,8 +35,8 @@ sim_scenario <- function(sim_reader_data, tester_ratio=.2, tester_num=2, priorit
   # Append tester reads, recoding tester to 'reader' when a self-test occurs
   reader_tester_wide <- reader_tester_long <- reader_data # wide for readable table, long for ageing error processing
   for (i in 1:tester_num) {
-    col_tester <- paste0('tester_',i)
-    col_age <- paste0('test_age_',i)
+    col_tester <- paste0('tester_',reader_list[i])
+    col_age <- paste0('test_age_',reader_list[i])
 
     reader_tester_wide <- filter(tester_reads, reader==reader_list[i]) %>%
       select(index, tester=reader, test_age=age_sim) %>%
@@ -58,7 +59,8 @@ sim_scenario <- function(sim_reader_data, tester_ratio=.2, tester_num=2, priorit
               seed=seed,
               tester_ratio=tester_ratio,
               tester_num=tester_num,
-              prioritize=prioritize
+              prioritize=prioritize,
+              read_compare = read_compare
               ))
 
 }
