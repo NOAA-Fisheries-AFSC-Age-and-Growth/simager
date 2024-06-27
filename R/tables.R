@@ -4,7 +4,7 @@ library(insight)
 
 
 # Reader error summary ----------------------------------------------------
-load("Z:/Research/SimAger/data/pollock_TMA_errors.rda")
+load(here::here("data","pollock_TMA_errors.rda"))
 
 reader_sd <- pollock_TMA_errors %>%
   arrange(reader, age) %>%
