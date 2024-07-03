@@ -9,7 +9,7 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
 # Data formatting ---------------------------------------------------------
   run_data_list <- group_split(group_by(age_data[[1]], reader))
   read_compare <- age_data$read_compare
-  run_data=run_data_list[[1]] %>% relocate(test_age_test) # for testing only
+  # run_data=run_data_list[[1]] %>% relocate(test_age_test) # for testing only
 
   # Function for per-reader parallel runs --------------------------------------------------
   run_fn <- function(run_data) {
