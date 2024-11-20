@@ -3,28 +3,30 @@
 #' @export
 
 run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, ref_age=5,
-                           run_name="beta_B1", SaveDir=file.path("age_error_results",run_name))
+                           run_name="charlie_A1", SaveDir=file.path("age_error_results",run_name))
   {
 
 # Data formatting ---------------------------------------------------------
-  run_data_list <- group_split(group_by(age_data[[1]], reader))
+  #run_data_list <- group_split(group_by(age_data[[1]], reader))
+  run_data_list <- list(age_data[[1]]) # TODO: this is just the reader-tester scenario, change for multiple readers later
+  run_data <- run_data_list[[1]] # this is just the reader-tester scenario
   read_compare <- age_data$read_compare
   # run_data=run_data_list[[1]] %>% relocate(test_age_test) # for testing only
 
   # Function for per-reader parallel runs --------------------------------------------------
   run_fn <- function(run_data) {
     # Make and set directory
-    run_dir <- file.path(SaveDir, paste0("reader_",first(run_data$reader)))
+    run_dir <- file.path(SaveDir, "reader_tester") #hardcoded for reader-tester scenario
     if (!dir.exists(run_dir)) dir.create(run_dir, recursive=T)
     file_dat <- file.path(paste0(run_dir,'/age_error', '.dat'))
     file_spc <- file.path(paste0(run_dir,'/age_error', '.spc'))
     file_out <- file.path(paste0(run_dir,'/age_error', '.out'))
 
 
-    # format age_data from sim_scenario() for TMB processing
+  # format age_data from sim_scenario() for TMB processing
     age_stats <- run_data %>%
       ungroup() %>%
-      select(contains("age"), -contains("true")) %>%
+      select(test, read) %>%
       pivot_longer(cols=everything()) %>%
       summarize(min = min(value, na.rm=T),
                 max = max(value, na.rm=T)
@@ -32,7 +34,7 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
 
     all_ages <- run_data %>%
       ungroup() %>%
-      select(contains("age"), -contains("true")) %>%
+      select(test, read) %>%
       mutate_all(coalesce, -999) %>%
       group_by_all() %>%
       summarize(n_otoliths=n(), .groups='drop') %>%
