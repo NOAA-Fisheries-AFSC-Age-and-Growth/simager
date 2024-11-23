@@ -8,31 +8,37 @@ sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_n
 
   N <- nrow(age_estimates)
 
-  # If prioritize is set to TRUE, then order the list of readers by smallest mean
-  # absolute error, otherwise randomize the list
+  # If prioritize is set to TRUE, then order the list of testers by smallest mean
+  # absolute error, otherwise use order reader_errors were provided
   # TODO: Enable more than 2 reader pairs, issue #2
   if (prioritize) {
     read_compare <- reader_errors %>%
       mutate(abs_error = sd+abs(bias)) %>%
       group_by(reader) %>%
       summarize(mean_abs_error =mean(abs_error)) %>%
+      # mutate(flag = c(1, rep(2,tester_num))) %>%
       arrange(mean_abs_error)
     reader_list <- read_compare$reader
   } else {
-    # randomize - not sure this works at all with Punt program
-    reader_list <- sample(unique(reader_errors$reader))
+    # Use the order the readers were provided
+    # TODO: maybe add random order???
+    reader_list <- unique(reader_errors$reader)
     read_compare <- NULL
   }
 
   # Randomly sample the number of tests
+  # TODO: allow user to specify multiple testers use the same or different subsamples
+  # TODO: select samples for each tester independently
   test_id <- sample(age_estimates$sample_id, size = round(N * tester_ratio), replace = FALSE)
   tester_reads <- filter(age_estimates, sample_id %in% test_id) %>%
-    select(sample_id, all_of(reader_list[1]))
+    select(-c(2:3))
 
   # TODO: Loop through reader pairs and...
   reader_data <- age_estimates %>%
-    mutate(!!reader_list[1] := ifelse(!sample_id %in% test_id, NA, .[[reader_list[1]]]),
-           test_set = 1)
+    select(1:3) %>%
+    left_join(tester_reads, by='sample_id') %>%
+    mutate(test_set = 1) %>%
+    select(sample_id, test_set, true_age, all_of(reader_list))
 
 
 ## Old code for permuting many readers

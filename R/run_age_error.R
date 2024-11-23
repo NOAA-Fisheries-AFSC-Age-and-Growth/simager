@@ -2,7 +2,7 @@
 #'
 #' @export
 
-run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, ref_age=5,
+run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=22, ref_age=5,
                            run_name="charlie_A1", SaveDir=file.path("age_error_results",run_name))
   {
 
@@ -24,9 +24,10 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
 
 
   # format age_data from sim_scenario() for TMB processing
+    # calculate min and max ages for all observations
     age_stats <- run_data %>%
       ungroup() %>%
-      select(test, read) %>%
+      select(4:ncol(run_data)) %>%
       pivot_longer(cols=everything()) %>%
       summarize(min = min(value, na.rm=T),
                 max = max(value, na.rm=T)
@@ -34,7 +35,7 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
 
     all_ages <- run_data %>%
       ungroup() %>%
-      select(test, read) %>%
+      select(4:ncol(run_data)) %>%
       mutate_all(coalesce, -999) %>%
       group_by_all() %>%
       summarize(n_otoliths=n(), .groups='drop') %>%

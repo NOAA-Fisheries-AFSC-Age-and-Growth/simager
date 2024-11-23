@@ -1,12 +1,10 @@
 #' Simulate Ages
 #'
-#' Given a true age and reader error, provides
+#' Given a vector of true ages and set of reader-testers with error (SD and bias),
+#' simulates observed ages formatted into a dataframe. The third column of
+#' reader_errors must be the primary reader.
+#'
 #' @export
-## Test data, delete before build
-# load("Z:/Research/SimAger/data/pollock_TMA_errors.rda")
-# age_error_data = data.frame(true_age = sample(seq(3,17), 100, replace=T)) %>%
-#   inner_join(pollock_TMA_errors, by = c('true_age'='age'), relationship = "many-to-many")
-
 
 sim_reader <- function(true_ages, reader_errors) {
 
@@ -23,10 +21,12 @@ sim_reader <- function(true_ages, reader_errors) {
   age_data <- true_ages %>%
     inner_join(reader_errors, by = c('true_age'='age'), relationship = "many-to-many")
 
-  #Assign ages
+  # Assign ages
+  # If an estimated age is less than 1, code as 1
   age_estimates <- age_data %>%
     rowwise %>%
     mutate(age_sim = sim_age(true_age,sd,bias) ) %>%
+    mutate(age_sim = ifelse(age_sim < 1, 1, age_sim) ) %>%
     pivot_wider(id_cols = c(sample_id, true_age), names_from = reader, values_from = age_sim)
 
   return(age_estimates)
