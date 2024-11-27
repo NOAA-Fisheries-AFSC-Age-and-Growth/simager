@@ -3,14 +3,14 @@
 #' @export
 
 run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=22, ref_age=5,
-                           run_name="charlie_A1", SaveDir=file.path("age_error_results",run_name))
+                           run_name="folder_name", SaveDir=file.path("age_error_results",run_name))
   {
 
 # Data formatting ---------------------------------------------------------
   #run_data_list <- group_split(group_by(age_data[[1]], reader))
   run_data_list <- list(age_data[[1]]) # TODO: this is just the reader-tester scenario, change for multiple readers later
   run_data <- run_data_list[[1]] # this is just the reader-tester scenario
-  read_compare <- age_data$read_compare
+  # read_compare <- age_data$read_compare
   # run_data=run_data_list[[1]] %>% relocate(test_age_test) # for testing only
 
   # Function for per-reader parallel runs --------------------------------------------------
@@ -80,10 +80,15 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=22, re
 
     age_error_out <- AgeingError:::ProcessResults(Species = run_name, SaveDir = run_dir, CalcEff = F, verbose = FALSE)
 
+    model_report <- list(file_location = run_dir,
+                         model = age_error_model,
+                         report = age_error_out)
+    write_rds(model_report, file=file.path(paste0(run_dir,'/model_report.rds')))
     save.image(file=file.path(paste0(run_dir,'/workspace.RData')))
+    print(age_error_out$ModelSelection)
+    write.table(age_error_out$ModelSelection, file=file.path(paste0(run_dir,'/model_selection.txt')))
 
-    names(run_dir) <- "file_location"
-    return(run_dir)
+    return(model_report)
   }
 
 

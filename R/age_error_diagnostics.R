@@ -4,7 +4,7 @@
 
 age_error_aic <- function (run_dir) {
   load(file.path(run_dir, "workspace.RData"))
-    Df <- as.numeric(scan(file.path(RunFile, "agemat.par"), comment.char = "%", what = "character",
+    Df <- as.numeric(scan(file.path(run_dir, "agemat.par"), comment.char = "%", what = "character",
                           quiet = TRUE)[6])
     Nll <- as.numeric(scan(file.path(RunFile, "agemat.par"), comment.char = "%", what = "character",
                            quiet = TRUE)[11])

@@ -10,7 +10,9 @@ License: NOAA
 Encoding: UTF-8
 LazyData: true
 Depends: 
-    R (>= 2.10),
-    tidyverse,
-    AgeingError,
-    stats
+  R (>= 2.10),
+  tidyverse,
+  AgeingError,
+  stats
+Suggests:
+  googlesheets4
