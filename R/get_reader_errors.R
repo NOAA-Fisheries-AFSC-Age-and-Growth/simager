@@ -10,13 +10,13 @@ get_reader_errors <- function(google_key=NA, google_sheet=NA) {
   if (is.na(google_key)) {
     NULL
     # Simulate readers with different errors using constant CV to start
-    reader_errors <- data.frame(
-      age = rep(age_vec, reader_num),
-      reader = c(rep('read',age_num), rep('test',age_num), rep('test2',age_num)),
-      cv = c(rep(.17,age_num),rep(0.07,age_num),rep(0.09,age_num)), #study range = .07:.17, mean = .11
-      bias = c(rep(1.6,age_num),rep(0,age_num),rep(.6,age_num))  #study range = -.5:1.6, mean = .08
-    ) %>%
-      mutate(sd = cv*age)
+    # reader_errors <- data.frame(
+    #   age = rep(age_vec, reader_num),
+    #   reader = c(rep('read',age_num), rep('test',age_num), rep('test2',age_num)),
+    #   cv = c(rep(.17,age_num),rep(0.07,age_num),rep(0.09,age_num)), #study range = .07:.17, mean = .11
+    #   bias = c(rep(1.6,age_num),rep(0,age_num),rep(.6,age_num))  #study range = -.5:1.6, mean = .08
+    # ) %>%
+    #   mutate(sd = cv*age)
 
   } else {
     ## Or pull data from Google Sheet
