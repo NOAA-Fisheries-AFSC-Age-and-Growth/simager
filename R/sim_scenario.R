@@ -10,7 +10,6 @@ sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_n
 
   # If prioritize is set to TRUE, then order the list of testers by smallest mean
   # absolute error, otherwise use order reader_errors were provided
-  # TODO: Enable more than 2 reader pairs, issue #2
   if (prioritize) {
     read_compare <- reader_errors %>%
       mutate(abs_error = sd+abs(bias)) %>%
@@ -21,10 +20,15 @@ sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_n
     reader_list <- read_compare$reader
   } else {
     # Use the order the readers were provided
-    # TODO: maybe add random order???
     reader_list <- unique(reader_errors$reader)
     read_compare <- NULL
   }
+
+  reader_order <- data.frame(reader=reader_list) %>%
+    mutate(reader_pos = row_number())
+  reader_errors <- reader_errors %>%
+    inner_join(reader_order, by = 'reader') %>%
+    arrange(reader_pos)
 
   # Randomly sample the number of tests
   # TODO: allow user to specify multiple testers use the same or different subsamples
@@ -78,6 +82,7 @@ sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_n
   # }
 
   return(list(reader_data = reader_data,
+              reader_list = reader_list,
               seed=seed,
               tester_ratio=tester_ratio,
               tester_num=tester_num,
