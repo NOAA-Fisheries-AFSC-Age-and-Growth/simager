@@ -16,3 +16,4 @@ Depends:
   stats
 Suggests:
   googlesheets4
+RoxygenNote: 7.3.1
