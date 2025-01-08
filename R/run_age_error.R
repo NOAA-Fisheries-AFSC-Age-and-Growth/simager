@@ -7,7 +7,9 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
   {
 
 # Data formatting ---------------------------------------------------------
-  run_data <- age_data$reader_data
+  # reorder read and test so unbiased is first
+  run_data <- age_data$reader_data %>%
+  select(1:3,5,4,everything())
 
   # Make and set directory
   run_dir <- SaveDir
