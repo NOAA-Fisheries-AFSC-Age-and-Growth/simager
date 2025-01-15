@@ -3,10 +3,8 @@
 #' Given a true age and reader error, provides
 #' @export
 
-sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_num=2, prioritize=F, seed = 123) {
-  set.seed(seed)
-
-  N <- nrow(age_estimates)
+sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_num=2, prioritize=F) {
+    N <- nrow(age_estimates)
 
   # If prioritize is set to TRUE, then order the list of testers by smallest mean
   # absolute error, otherwise use order reader_errors were provided
@@ -83,7 +81,6 @@ sim_scenario <- function(age_estimates, reader_errors, tester_ratio=.2, tester_n
 
   return(list(reader_data = reader_data,
               reader_list = reader_list,
-              seed=seed,
               tester_ratio=tester_ratio,
               tester_num=tester_num,
               prioritize=prioritize,

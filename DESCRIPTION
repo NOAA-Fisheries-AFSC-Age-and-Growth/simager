@@ -1,7 +1,7 @@
 Package: simager
 Type: Package
 Title: Simulate estimated fish ages with process and observation error.
-Version: 0.1.03
+Version: 0.1.04
 Author: Jason Conner
 Maintainer: Jason Conner <jason.conner@noaa.gov>
 Description: More about what it does (maybe more than one line)
