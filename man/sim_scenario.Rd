@@ -9,8 +9,7 @@ sim_scenario(
   reader_errors,
   tester_ratio = 0.2,
   tester_num = 2,
-  prioritize = T,
-  seed = 123
+  prioritize = F
 )
 }
 \description{
