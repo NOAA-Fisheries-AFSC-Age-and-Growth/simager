@@ -14,65 +14,52 @@ run_age_error <- function (age_data, age_specs, minus_group=1, plus_group=17, re
   # Make and set directory
   run_dir <- SaveDir
   if (!dir.exists(run_dir)) dir.create(run_dir, recursive=T)
-  file_dat <- file.path(paste0(run_dir,'/age_error', '.dat'))
-  file_spc <- file.path(paste0(run_dir,'/age_error', '.spc'))
-  file_out <- file.path(paste0(run_dir,'/age_error', '.out'))
-
+  file_dat <- 'age_error.dat'
+  file_spc <- 'age_error.spc'
+  file_out <- 'age_error.out'
+  file_dat_path <- file.path(run_dir,'age_error.dat')
+  file_spc_path <- file.path(run_dir,'age_error.spc')
+  file_out_path <- file.path(run_dir,'age_error.out')
 
 # format age_data from sim_scenario() for TMB processing
-  # calculate min and max ages for all observations
-  age_stats <- run_data %>%
-    ungroup() %>%
-    select(4:ncol(run_data)) %>%
-    pivot_longer(cols=everything()) %>%
-    summarize(min = min(value, na.rm=T),
-              max = max(value, na.rm=T)
-    )
-
   all_ages <- run_data %>%
     ungroup() %>%
-    select(4:ncol(run_data)) %>%
-    mutate_all(coalesce, -999) %>%
-    group_by_all() %>%
-    summarize(n_otoliths=n(), .groups='drop') %>%
-    relocate(n_otoliths) %>%
-    as.matrix()
+    select(4:ncol(run_data))
 
   # Create files necessary for TMB
   # .dat file from data inputs
-  header <- rbind("Range_of_ages",
-                  paste(age_stats$min,age_stats$max, sep=" "),
-                  "Data_set_1",
-                  nrow(all_ages),
-                  ncol(all_ages)-1,
-                  paste(minus_group, plus_group, ref_age, sep= " "),
-                  paste(" ", paste(seq(1, ncol(all_ages)-1), collapse=" "), sep=" ")
+  write_data_file(dat = all_ages,  
+  dir=run_dir,
+  file_name=file_dat,
+  minage = 1,
+  maxage = 30,
+  plusage = 15)
+  
+  write_files(
+    dat = all_ages,
+    dir=run_dir,
+    file_dat = file_dat,
+    file_specs = file_spc,
+    minage = 1,
+    maxage = 30,
+    plusage = 15,
+    biasopt = age_specs$biasopt,
+    sigopt = age_specs$sigopt
   )
-  write.table(header,file=file_dat, append=F, quote=F, row.names=F, col.names=F)
-  write.table(all_ages, file=file_dat, append=T, quote=F, row.names=F, col.names=F)
-
-  # .spc file
-  spec_file <- rbind("# reader BiasOpt SigmaOpt",
-                     data.frame(x=apply(age_specs$opts,1, function(r) paste(r, collapse=" "))),
-                     "Bias_Pars (low high init, on/off)",
-                     data.frame(x=apply(age_specs$bias,1, function(r) paste(r, collapse=" "))),
-                     "Sigma_Pars (low high init, on/off)",
-                     data.frame(x=apply(age_specs$sigma,1, function(r) paste(r, collapse=" ")))
-  )
-  write.table(spec_file,file=file_spc, append=F, quote=F, row.names=F, col.names=F)
-
+ 
+  
   # Import TMB data into R
-  age_error_dat <- AgeingError:::CreateData(file_dat, NDataSet=1,
-                                          verbose=TRUE, EchoFile=file_out)
+  age_error_dat <- AgeingError:::load_data(file_dat_path, NDataSet=1,
+                                          verbose=TRUE, EchoFile=file_out_path)
 
-  age_error_spc <- AgeingError:::CreateSpecs(file_spc,
+  age_error_spc <- AgeingError:::load_specs(file_spc_path,
                                            DataSpecs=age_error_dat, verbose=TRUE)
 
   age_error_model <- AgeingError::DoApplyAgeError(Species = run_name,
                                                   DataSpecs = age_error_dat,
                                                   ModelSpecsInp = age_error_spc,
                                                   SaveDir = run_dir,
-                                                  verbose = FALSE)
+                                                  verbose = TRUE)
 
   age_error_out <- AgeingError:::ProcessResults(Species = run_name, SaveDir = run_dir, CalcEff = F, verbose = FALSE)
 

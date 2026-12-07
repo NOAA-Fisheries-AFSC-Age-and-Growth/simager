@@ -1,7 +1,7 @@
 Package: simager
 Type: Package
 Title: Simulate estimated fish ages with process and observation error.
-Version: 0.1.04
+Version: 1.0.1
 Author: Jason Conner
 Maintainer: Jason Conner <jason.conner@noaa.gov>
 Description: More about what it does (maybe more than one line)
@@ -16,5 +16,5 @@ Depends:
   stats
 Suggests:
   googlesheets4
-RoxygenNote: 7.3.2
 Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.0.0
